@@ -28,6 +28,7 @@ from mineru.backend.vlm.vlm_analyze import aio_doc_analyze as aio_vlm_doc_analyz
 from mineru.backend.office.pptx_analyze import office_pptx_analyze
 from mineru.backend.office.xlsx_analyze import office_xlsx_analyze
 from mineru.backend.office.docx_analyze import office_docx_analyze
+from mineru.backend.renderers.org import render_content_list_v2_to_org
 from mineru.utils.pdfium_guard import (
     get_loadable_pdfium_page_indices,
     rewrite_pdf_bytes_with_pdfium,
@@ -274,6 +275,7 @@ def _process_output(
         middle_json,
         model_output=None,
         process_mode="vlm",
+        f_dump_org=False,
 ):
     from mineru.backend.pipeline.pipeline_middle_json_mkcontent import union_make as pipeline_union_make
     if process_mode == "pipeline":
@@ -318,6 +320,7 @@ def _process_output(
             md_content_str,
         )
 
+    content_list_v2 = None
     if f_dump_content_list:
 
         content_list = make_func(pdf_info, MakeMode.CONTENT_LIST, image_dir)
@@ -332,6 +335,17 @@ def _process_output(
             json.dumps(content_list_v2, ensure_ascii=False, indent=4),
         )
 
+    if f_dump_org:
+        if content_list_v2 is None:
+            content_list_v2 = make_func(pdf_info, MakeMode.CONTENT_LIST_V2, image_dir)
+        org_content_str = render_content_list_v2_to_org(
+            content_list_v2,
+            title=pdf_file_name,
+        )
+        md_writer.write_string(
+            f"{pdf_file_name}.org",
+            org_content_str,
+        )
 
     if f_dump_middle_json:
         md_writer.write_string(
@@ -364,6 +378,7 @@ def _process_pipeline(
         f_dump_orig_pdf,
         f_dump_content_list,
         f_make_md_mode,
+        f_dump_org=False,
         client_side_output_generation=False,
 ):
     """处理pipeline后端逻辑"""
@@ -392,7 +407,7 @@ def _process_pipeline(
                 middle_json["pdf_info"], pdf_bytes, pdf_file_name, local_md_dir, local_image_dir,
                 md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_pdf,
                 f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-                f_make_md_mode, middle_json, model_list, process_mode="pipeline"
+                f_make_md_mode, middle_json, model_list, process_mode="pipeline", f_dump_org=f_dump_org
             )
             logger.debug(f"Pipeline output complete: doc{doc_index}")
         except Exception:
@@ -436,6 +451,7 @@ async def _async_process_vlm(
         f_dump_orig_pdf,
         f_dump_content_list,
         f_make_md_mode,
+        f_dump_org=False,
         server_url=None,
         **kwargs,
 ):
@@ -460,7 +476,7 @@ async def _async_process_vlm(
             pdf_info, pdf_bytes, pdf_file_name, local_md_dir, local_image_dir,
             md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_pdf,
             f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-            f_make_md_mode, middle_json, infer_result, process_mode="vlm"
+            f_make_md_mode, middle_json, infer_result, process_mode="vlm", f_dump_org=f_dump_org
         )
 
 
@@ -477,6 +493,7 @@ def _process_vlm(
         f_dump_orig_pdf,
         f_dump_content_list,
         f_make_md_mode,
+        f_dump_org=False,
         server_url=None,
         **kwargs,
 ):
@@ -501,7 +518,7 @@ def _process_vlm(
             pdf_info, pdf_bytes, pdf_file_name, local_md_dir, local_image_dir,
             md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_pdf,
             f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-            f_make_md_mode, middle_json, infer_result, process_mode="vlm"
+            f_make_md_mode, middle_json, infer_result, process_mode="vlm", f_dump_org=f_dump_org
         )
 
 
@@ -520,6 +537,7 @@ def _process_hybrid(
         f_dump_orig_pdf,
         f_dump_content_list,
         f_make_md_mode,
+        f_dump_org=False,
         server_url=None,
         effort=DEFAULT_HYBRID_EFFORT,
         **kwargs,
@@ -556,7 +574,7 @@ def _process_hybrid(
             pdf_info, pdf_bytes, pdf_file_name, local_md_dir, local_image_dir,
             md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_pdf,
             f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-            f_make_md_mode, middle_json, infer_result, process_mode="vlm"
+            f_make_md_mode, middle_json, infer_result, process_mode="vlm", f_dump_org=f_dump_org
         )
 
 
@@ -575,6 +593,7 @@ async def _async_process_hybrid(
         f_dump_orig_pdf,
         f_dump_content_list,
         f_make_md_mode,
+        f_dump_org=False,
         server_url=None,
         effort=DEFAULT_HYBRID_EFFORT,
         **kwargs,
@@ -611,7 +630,7 @@ async def _async_process_hybrid(
             pdf_info, pdf_bytes, pdf_file_name, local_md_dir, local_image_dir,
             md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_pdf,
             f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-            f_make_md_mode, middle_json, infer_result, process_mode="vlm"
+            f_make_md_mode, middle_json, infer_result, process_mode="vlm", f_dump_org=f_dump_org
         )
 
 
@@ -625,6 +644,7 @@ def _process_office_doc(
         f_dump_orig_file=True,
         f_dump_content_list=True,
         f_make_md_mode=MakeMode.MM_MD,
+        f_dump_org=False,
 ):
     need_remove_index = []
     for i, file_bytes in enumerate(pdf_bytes_list):
@@ -659,7 +679,7 @@ def _process_office_doc(
                 pdf_info, file_bytes, pdf_file_name, local_md_dir, local_image_dir,
                 md_writer, f_draw_layout_bbox, f_draw_span_bbox, f_dump_orig_file,
                 f_dump_md, f_dump_content_list, f_dump_middle_json, f_dump_model_output,
-                f_make_md_mode, middle_json, infer_result, process_mode=file_suffix
+                f_make_md_mode, middle_json, infer_result, process_mode=file_suffix, f_dump_org=f_dump_org
             )
 
     return need_remove_index
@@ -683,6 +703,7 @@ def do_parse(
         f_dump_orig_pdf=True,
         f_dump_content_list=True,
         f_make_md_mode=MakeMode.MM_MD,
+        f_dump_org=False,
         start_page_id=0,
         end_page_id=None,
         image_analysis=True,
@@ -701,6 +722,7 @@ def do_parse(
         f_dump_orig_file=f_dump_orig_pdf,
         f_dump_content_list=f_dump_content_list,
         f_make_md_mode=f_make_md_mode,
+        f_dump_org=f_dump_org,
     )
     for index in sorted(need_remove_index, reverse=True):
         del pdf_bytes_list[index]
@@ -719,6 +741,7 @@ def do_parse(
             parse_method, formula_enable, table_enable,
             f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
             f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
+            f_dump_org=f_dump_org,
             client_side_output_generation=client_side_output_generation,
         )
     else:
@@ -735,7 +758,7 @@ def do_parse(
                 output_dir, pdf_file_names, pdf_bytes_list, backend,
                 f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
                 f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
-                server_url, image_analysis=image_analysis,
+                f_dump_org, server_url, image_analysis=image_analysis,
                 client_side_output_generation=client_side_output_generation, **kwargs,
             )
         elif backend.startswith("hybrid-"):
@@ -752,7 +775,7 @@ def do_parse(
                 output_dir, pdf_file_names, pdf_bytes_list, parse_method, formula_enable, backend,
                 f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
                 f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
-                server_url, effort=effort, image_analysis=image_analysis,
+                f_dump_org, server_url, effort=effort, image_analysis=image_analysis,
                 client_side_output_generation=client_side_output_generation, **kwargs,
             )
 
@@ -775,6 +798,7 @@ async def aio_do_parse(
         f_dump_orig_pdf=True,
         f_dump_content_list=True,
         f_make_md_mode=MakeMode.MM_MD,
+        f_dump_org=False,
         start_page_id=0,
         end_page_id=None,
         image_analysis=True,
@@ -795,6 +819,7 @@ async def aio_do_parse(
         f_dump_orig_file=f_dump_orig_pdf,
         f_dump_content_list=f_dump_content_list,
         f_make_md_mode=f_make_md_mode,
+        f_dump_org=f_dump_org,
     )
     for index in sorted(need_remove_index, reverse=True):
         del pdf_bytes_list[index]
@@ -814,6 +839,7 @@ async def aio_do_parse(
             parse_method, formula_enable, table_enable,
             f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
             f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
+            f_dump_org=f_dump_org,
             client_side_output_generation=client_side_output_generation,
         )
     else:
@@ -830,7 +856,7 @@ async def aio_do_parse(
                 output_dir, pdf_file_names, pdf_bytes_list, backend,
                 f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
                 f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
-                server_url, image_analysis=image_analysis,
+                f_dump_org, server_url, image_analysis=image_analysis,
                 client_side_output_generation=client_side_output_generation, **kwargs,
             )
         elif backend.startswith("hybrid-"):
@@ -847,7 +873,7 @@ async def aio_do_parse(
                 output_dir, pdf_file_names, pdf_bytes_list, parse_method, formula_enable, backend,
                 f_draw_layout_bbox, f_draw_span_bbox, f_dump_md, f_dump_middle_json,
                 f_dump_model_output, f_dump_orig_pdf, f_dump_content_list, f_make_md_mode,
-                server_url, effort=effort, image_analysis=image_analysis,
+                f_dump_org, server_url, effort=effort, image_analysis=image_analysis,
                 client_side_output_generation=client_side_output_generation, **kwargs,
             )
 

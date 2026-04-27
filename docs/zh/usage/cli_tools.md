@@ -27,6 +27,7 @@ Options:
   --client-side-output-generation BOOLEAN
                                   在客户端基于服务端返回的 middle JSON、图片与原文件
                                   生成 Markdown 和 content list（默认关闭）
+  --output-format [md|org|both]   输出文本格式：md、org 或 both（默认：md）
   --help                          显示帮助信息
 ```
 > [!TIP]

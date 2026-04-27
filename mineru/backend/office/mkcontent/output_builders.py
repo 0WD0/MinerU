@@ -776,7 +776,7 @@ def union_make(pdf_info_dict: list,
             for para_block in para_blocks:
                 para_content = make_blocks_to_content_list(para_block, img_buket_path, page_idx)
                 output_content.append(para_content)
-        elif make_mode == MakeMode.CONTENT_LIST_V2:
+        elif make_mode in [MakeMode.CONTENT_LIST_V2, MakeMode.ORG]:
             # https://github.com/drunkpig/llm-webkit-mirror/blob/dev6/docs/specification/output_format/content_list_spec.md
             para_blocks = (paras_of_layout or []) + (paras_of_discarded or [])
             page_contents = []
@@ -788,6 +788,9 @@ def union_make(pdf_info_dict: list,
 
     if make_mode in [MakeMode.MM_MD, MakeMode.NLP_MD]:
         return '\n\n'.join(output_content)
+    elif make_mode == MakeMode.ORG:
+        from mineru.backend.renderers.org import render_content_list_v2_to_org
+        return render_content_list_v2_to_org(output_content)
     elif make_mode in [MakeMode.CONTENT_LIST, MakeMode.CONTENT_LIST_V2]:
         return output_content
     return None

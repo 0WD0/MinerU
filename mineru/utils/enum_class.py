@@ -66,6 +66,7 @@ class ContentTypeV2:
     IMAGE = 'image'
     TABLE = 'table'
     CHART = 'chart'
+    SEAL = 'seal'
     TABLE_SIMPLE = 'simple_table'
     TABLE_COMPLEX = 'complex_table'
     LIST = 'list'
@@ -91,6 +92,7 @@ class MakeMode:
     NLP_MD = 'nlp_markdown'
     CONTENT_LIST = 'content_list'
     CONTENT_LIST_V2 = 'content_list_v2'
+    ORG = 'org'
 
 
 class ModelPath:

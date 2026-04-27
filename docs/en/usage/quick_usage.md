@@ -17,8 +17,9 @@ mineru -p <input_path> -o <output_path>
 >- `<output_path>`: Output directory
 >- Without `--api-url`, the CLI launches a temporary local `mineru-api`
 >- With `--api-url`, the CLI connects to an existing local or remote FastAPI service directly
+>- Use `--output-format org` to generate Org-mode output, or `--output-format both` to generate both Markdown and Org-mode output
 >
-> For more information about output files, please refer to [Output File Documentation](../reference/output_files.md).
+> For more information about output files, see [Output File Documentation](../reference/output_files.md) and [Org-mode Output](../reference/org_output.md).
 
 > [!NOTE]
 > The command line tool will automatically attempt cuda/mps acceleration on Linux and macOS systems. 
@@ -42,6 +43,7 @@ If you need to adjust parsing options through custom parameters, you can also ch
   >- Task query endpoints: `GET /tasks/{task_id}`, `GET /tasks/{task_id}/result`
   >- API outputs are controlled by the server and written to `./output` by default
   >- Uploads currently support `PDF`, image, `DOCX`, `PPTX`, and `XLSX` files
+  >- Set `return_org=true` to include Org-mode output in the JSON response or ZIP result
   >
   >- `POST /tasks` returns immediately with a `task_id`. `POST /file_parse` uses the same task manager internally, waits for the task to finish, and then returns the final result synchronously.
   >- When a task is waiting in the queue, both the submission response and task-status response may include `queued_ahead` to indicate how many tasks are ahead of it.

@@ -44,11 +44,16 @@ def _write_json(path: Path, payload: Any) -> None:
 def regenerate_client_side_outputs(
     parse_dir: str | Path,
     doc_stem: str,
+    *,
+    write_markdown: bool = True,
+    write_org: bool = False,
+    write_content_lists: bool = True,
 ) -> tuple[Path, ...]:
     """读取服务端 staged/finalized middle json，并在客户端覆盖生成最终输出产物。"""
     parse_dir = Path(parse_dir)
     middle_json_path = parse_dir / f"{doc_stem}_middle.json"
     markdown_path = parse_dir / f"{doc_stem}.md"
+    org_path = parse_dir / f"{doc_stem}.org"
     content_list_path = parse_dir / f"{doc_stem}_content_list.json"
     content_list_v2_path = parse_dir / f"{doc_stem}_content_list_v2.json"
 
@@ -74,24 +79,30 @@ def regenerate_client_side_outputs(
     make_func = _select_union_make(backend)
     image_dir = "images"
 
-    markdown_path.write_text(
-        make_func(pdf_info, MakeMode.MM_MD, image_dir),
-        encoding="utf-8",
-    )
-    _write_json(
-        content_list_path,
-        make_func(pdf_info, MakeMode.CONTENT_LIST, image_dir),
-    )
-    _write_json(
-        content_list_v2_path,
-        make_func(pdf_info, MakeMode.CONTENT_LIST_V2, image_dir),
-    )
+    written_paths = [middle_json_path]
+    if write_markdown:
+        markdown_path.write_text(
+            make_func(pdf_info, MakeMode.MM_MD, image_dir),
+            encoding="utf-8",
+        )
+        written_paths.append(markdown_path)
+    if write_org:
+        org_path.write_text(
+            make_func(pdf_info, MakeMode.ORG, image_dir),
+            encoding="utf-8",
+        )
+        written_paths.append(org_path)
+    if write_content_lists:
+        _write_json(
+            content_list_path,
+            make_func(pdf_info, MakeMode.CONTENT_LIST, image_dir),
+        )
+        _write_json(
+            content_list_v2_path,
+            make_func(pdf_info, MakeMode.CONTENT_LIST_V2, image_dir),
+        )
+        written_paths.extend([content_list_path, content_list_v2_path])
     if backend in PDF_BACKENDS:
         _write_json(middle_json_path, middle_json)
 
-    return (
-        middle_json_path,
-        markdown_path,
-        content_list_path,
-        content_list_v2_path,
-    )
+    return tuple(written_paths)

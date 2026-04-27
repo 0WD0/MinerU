@@ -29,6 +29,7 @@ Options:
                                   Generate Markdown and content lists locally
                                   from server-returned middle JSON, images, and
                                   original files (default: disabled)
+  --output-format [md|org|both]   Text output format: md, org, or both (default: md)
   --help                          Show help information
 ```
 > [!TIP]

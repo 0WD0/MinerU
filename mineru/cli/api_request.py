@@ -41,6 +41,7 @@ class ParseRequestOptions:
     image_analysis: bool
     server_url: Optional[str]
     return_md: bool
+    return_org: bool
     return_middle_json: bool
     return_model_output: bool
     return_content_list: bool
@@ -163,6 +164,10 @@ async def parse_request_form(
         bool,
         Form(description="Return markdown content in response"),
     ] = True,
+    return_org: Annotated[
+        bool,
+        Form(description="Return Org-mode content in response"),
+    ] = False,
     return_middle_json: Annotated[
         bool,
         Form(description="Return middle JSON in response"),
@@ -225,6 +230,7 @@ async def parse_request_form(
     )
     if client_side_output_generation:
         return_md = False
+        return_org = False
         return_middle_json = True
         return_model_output = True
         return_content_list = False
@@ -242,6 +248,7 @@ async def parse_request_form(
         image_analysis=image_analysis,
         server_url=server_url,
         return_md=return_md,
+        return_org=return_org,
         return_middle_json=return_middle_json,
         return_model_output=return_model_output,
         return_content_list=return_content_list,

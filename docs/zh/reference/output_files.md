@@ -8,9 +8,10 @@
 
 - **可视化调试文件**：帮助用户直观了解文档解析过程和结果
 - **结构化数据文件**：包含详细的解析数据，可用于二次开发
+- **文本输出文件**：默认输出 `{原文件名}.md`；当命令行使用 `--output-format org|both` 或 API 设置 `return_org=true` 时，会额外输出 `{原文件名}.org`
 - 多模态 markdown 输出中，`image` / `chart` 默认以截图为主；若块内存在 `content`，会在图片后追加一个默认折叠的 HTML `<details>` 内容块，其中折叠标题优先使用块的 `sub_type`，否则回退为 `image content` 或 `chart content`
 
-下面将详细介绍每个文件的作用和格式。
+下面将详细介绍每个文件的作用和格式。Org-mode 输出的详细说明请参见 [Org-mode 输出](./org_output.md)。
 
 ## 可视化调试文件
 

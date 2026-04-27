@@ -676,9 +676,12 @@ def build_request_form_data(
     image_analysis: bool = True,
     client_side_output_generation: bool = False,
     effort: str = DEFAULT_HYBRID_EFFORT,
+    return_md: bool = True,
+    return_org: bool = False,
 ) -> dict[str, str | list[str]]:
     # 开启客户端输出生成时，只关闭客户端会重建的最终产物。
-    return_md = not client_side_output_generation
+    request_return_md = return_md and not client_side_output_generation
+    request_return_org = return_org and not client_side_output_generation
     return_content_list = not client_side_output_generation
     return _api_client.build_parse_request_form_data(
         lang_list=[lang],
@@ -691,7 +694,8 @@ def build_request_form_data(
         server_url=server_url,
         start_page_id=start_page_id,
         end_page_id=end_page_id,
-        return_md=return_md,
+        return_md=request_return_md,
+        return_org=request_return_org,
         return_middle_json=True,
         return_model_output=True,
         return_content_list=return_content_list,
@@ -828,6 +832,7 @@ async def run_planned_task(
     output_dir: Path,
     live_renderer: Optional[LiveTaskStatusRenderer] = None,
     client_side_output_generation: bool = False,
+    output_format: str = "md",
 ) -> None:
     logger.info(format_task_submission_message(planned_task, progress))
     submit_response = await submit_task(
@@ -875,6 +880,9 @@ async def run_planned_task(
                 regenerate_client_side_outputs,
                 parse_dir,
                 document.stem,
+                write_markdown=output_format in {"md", "both"},
+                write_org=output_format in {"org", "both"},
+                write_content_lists=True,
             )
     completed_tasks, completed_pages = await mark_task_completed(
         progress,
@@ -922,6 +930,7 @@ async def run_orchestrated_cli(
     image_analysis: bool = True,
     client_side_output_generation: bool = False,
     effort: str = DEFAULT_HYBRID_EFFORT,
+    output_format: str = "md",
     extra_cli_args: tuple[str, ...] = (),
 ) -> None:
     if start_page_id < 0:
@@ -982,6 +991,8 @@ async def run_orchestrated_cli(
                 effective_max_concurrent_requests,
                 len(planned_tasks),
             )
+            return_md = output_format in {"md", "both"}
+            return_org = output_format in {"org", "both"}
             form_data = build_request_form_data(
                 lang=lang,
                 backend=backend,
@@ -994,6 +1005,8 @@ async def run_orchestrated_cli(
                 end_page_id=end_page_id,
                 client_side_output_generation=client_side_output_generation,
                 effort=effort,
+                return_md=return_md,
+                return_org=return_org,
             )
             visualization_context = create_visualization_context()
             failures = await execute_planned_tasks(
@@ -1011,6 +1024,7 @@ async def run_orchestrated_cli(
                     output_dir=output_dir,
                     live_renderer=live_renderer,
                     client_side_output_generation=client_side_output_generation,
+                    output_format=output_format,
                 ),
             )
             if failures:
@@ -1182,6 +1196,13 @@ async def run_orchestrated_cli(
         "middle json, images, and original files."
     ),
 )
+@click.option(
+    "--output-format",
+    "output_format",
+    type=click.Choice(["md", "org", "both"]),
+    default="md",
+    help="Text output format to write: md, org, or both. Default is md.",
+)
 def main(
     ctx: click.Context,
     input_path: Path,
@@ -1198,6 +1219,7 @@ def main(
     table_enable: bool,
     image_analysis: bool,
     client_side_output_generation: bool,
+    output_format: str,
 ) -> None:
     asyncio.run(
         run_orchestrated_cli(
@@ -1215,6 +1237,7 @@ def main(
             table_enable=table_enable,
             image_analysis=image_analysis,
             client_side_output_generation=client_side_output_generation,
+            output_format=output_format,
             extra_cli_args=tuple(ctx.args),
         )
     )

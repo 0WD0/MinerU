@@ -154,6 +154,7 @@ class AsyncParseTask:
     image_analysis: bool
     server_url: Optional[str]
     return_md: bool
+    return_org: bool
     return_middle_json: bool
     return_model_output: bool
     return_content_list: bool
@@ -440,6 +441,7 @@ def build_result_dict(
     backend: str,
     parse_method: str,
     return_md: bool,
+    return_org: bool,
     return_middle_json: bool,
     return_model_output: bool,
     return_content_list: bool,
@@ -461,6 +463,8 @@ def build_result_dict(
 
         if return_md:
             data["md_content"] = get_infer_result(".md", pdf_name, parse_dir)
+        if return_org:
+            data["org_content"] = get_infer_result(".org", pdf_name, parse_dir)
         if return_middle_json:
             data["middle_json"] = get_infer_result("_middle.json", pdf_name, parse_dir)
         if return_model_output:
@@ -495,6 +499,7 @@ def create_result_zip(
     backend: str,
     parse_method: str,
     return_md: bool,
+    return_org: bool,
     return_middle_json: bool,
     return_model_output: bool,
     return_content_list: bool,
@@ -524,6 +529,18 @@ def create_result_zip(
                             pdf_name,
                             parse_dir,
                             f"{pdf_name}.md",
+                        ),
+                    )
+
+            if return_org:
+                path = os.path.join(parse_dir, f"{pdf_name}.org")
+                if os.path.exists(path):
+                    zf.write(
+                        path,
+                        arcname=build_zip_arcname(
+                            pdf_name,
+                            parse_dir,
+                            f"{pdf_name}.org",
                         ),
                     )
 
@@ -623,6 +640,7 @@ async def build_result_response(
     backend: str,
     parse_method: str,
     return_md: bool,
+    return_org: bool,
     return_middle_json: bool,
     return_model_output: bool,
     return_content_list: bool,
@@ -640,6 +658,7 @@ async def build_result_response(
                 backend=backend,
                 parse_method=parse_method,
                 return_md=return_md,
+                return_org=return_org,
                 return_middle_json=return_middle_json,
                 return_model_output=return_model_output,
                 return_content_list=return_content_list,
@@ -667,6 +686,7 @@ async def build_result_response(
         backend=backend,
         parse_method=parse_method,
         return_md=return_md,
+        return_org=return_org,
         return_middle_json=return_middle_json,
         return_model_output=return_model_output,
         return_content_list=return_content_list,
@@ -707,6 +727,7 @@ async def build_sync_file_parse_response(
             backend=task.backend,
             parse_method=task.parse_method,
             return_md=task.return_md,
+            return_org=task.return_org,
             return_middle_json=task.return_middle_json,
             return_model_output=task.return_model_output,
             return_content_list=task.return_content_list,
@@ -728,6 +749,7 @@ async def build_sync_file_parse_response(
         backend=task.backend,
         parse_method=task.parse_method,
         return_md=task.return_md,
+        return_org=task.return_org,
         return_middle_json=task.return_middle_json,
         return_model_output=task.return_model_output,
         return_content_list=task.return_content_list,
@@ -844,6 +866,7 @@ async def run_parse_job(
         f_draw_layout_bbox=False,
         f_draw_span_bbox=False,
         f_dump_md=request_options.return_md,
+        f_dump_org=request_options.return_org,
         f_dump_middle_json=request_options.return_middle_json,
         f_dump_model_output=request_options.return_model_output,
         f_dump_orig_pdf=(
@@ -901,6 +924,7 @@ async def create_async_parse_task(
             image_analysis=request_options.image_analysis,
             server_url=request_options.server_url,
             return_md=request_options.return_md,
+            return_org=request_options.return_org,
             return_middle_json=request_options.return_middle_json,
             return_model_output=request_options.return_model_output,
             return_content_list=request_options.return_content_list,
@@ -1339,6 +1363,7 @@ async def get_async_task_result(
         backend=task.backend,
         parse_method=task.parse_method,
         return_md=task.return_md,
+        return_org=task.return_org,
         return_middle_json=task.return_middle_json,
         return_model_output=task.return_model_output,
         return_content_list=task.return_content_list,

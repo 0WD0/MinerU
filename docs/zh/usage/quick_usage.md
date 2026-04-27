@@ -17,8 +17,9 @@ mineru -p <input_path> -o <output_path>
 > - `<output_path>`：输出目录
 > - 未传 `--api-url` 时，CLI 会自动拉起本地临时 `mineru-api`
 > - 传入 `--api-url` 时，CLI 会直连远端或已有本地 FastAPI 服务
+> - 使用 `--output-format org` 可生成 Org-mode 文件，使用 `--output-format both` 可同时生成 Markdown 与 Org-mode
 > 
-> 更多关于输出文件的信息，请参考[输出文件说明](../reference/output_files.md)。
+> 更多关于输出文件的信息，请参考[输出文件说明](../reference/output_files.md)和 [Org-mode 输出](../reference/org_output.md)。
 
 > [!NOTE]
 > 命令行工具会在Linux和macOS系统自动尝试cuda/mps加速。Windows用户如需使用cuda加速，
@@ -42,6 +43,7 @@ mineru -p <input_path> -o <output_path>
   >- 任务查询接口：`GET /tasks/{task_id}`、`GET /tasks/{task_id}/result`
   >- API 输出目录由服务端固定控制，默认写入 `./output`
   >- 上传文件当前支持 `PDF`、图片与 `DOCX`、`PPTX`、`XLSX`
+  >- 设置 `return_org=true` 可在 JSON 响应或 ZIP 结果中返回 Org-mode 输出
   >
   >- `POST /tasks` 会立即返回 `task_id`；`POST /file_parse` 会在内部提交到同一个任务管理器，等待任务完成后同步返回最终结果。
   >- 当任务处于排队状态时，任务提交结果和状态查询结果中可能会返回 `queued_ahead` 字段，用于表示前方排队任务数。
